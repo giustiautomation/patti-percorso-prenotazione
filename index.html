@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prenota – Marc Patti Osteopata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Raleway', 'Helvetica Neue', Arial, sans-serif; background: #f7f7f7; color: #444; }
+
+    /* NAV */
+    .mp-nav {
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 32px;
+    }
+    .mp-nav-logo { display: flex; align-items: center; gap: 10px; }
+    .mp-nav-logo img { width: 52px; height: 52px; object-fit: contain; }
+    .mp-nav-logo-fallback { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #333; text-transform: uppercase; display: none; }
+    .mp-nav-links { display: flex; gap: 24px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #555; text-transform: uppercase; }
+
+    /* HERO */
+    .mp-hero { background: #f0f0f0; text-align: center; padding: 56px 32px 48px; }
+    .mp-hero h1 { font-size: 26px; font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase; color: #333; margin: 0 0 10px; }
+    .mp-hero p { font-size: 13px; color: #888; font-weight: 400; letter-spacing: 0.05em; margin: 0 0 40px; }
+    .mp-compare-badge {
+      display: inline-block;
+      background: #fff3cd;
+      color: #7a5900;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin: 0 0 14px;
+    }
+
+    /* CARD SEDI — step 2: stretch + flex-column */
+    .mp-sedi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      gap: 16px;
+      max-width: 580px;
+      margin: 0 auto 32px;
+    }
+    .mp-sede-card {
+      background: #fff;
+      border: 1.5px solid #d8d8d8;
+      border-radius: 6px;
+      padding: 20px 18px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      text-align: left;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .mp-sede-card:hover { border-color: #8ec4c4; }
+    .mp-sede-card.selected { border-color: #4a9e9e; background: #f0fafa; }
+    .mp-sede-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      color: #4a9e9e;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .mp-sede-pin { margin-bottom: 8px; color: #4a9e9e; line-height: 0; }
+    .mp-sede-pin svg { display: block; width: 18px; height: 18px; }
+    .mp-sede-nome { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #333; margin-bottom: 4px; }
+    .mp-sede-via { font-size: 12px; color: #777; margin-bottom: 10px; line-height: 1.5; }
+    .mp-sede-orari { font-size: 11px; color: #999; line-height: 1.7; margin-top: auto; }
+    .mp-sede-orari strong { color: #666; font-weight: 600; }
+
+    /* FASCE ORARIE — step 1: contrasto corretto */
+    .mp-fascia-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #666;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .mp-fasce { display: flex; gap: 10px; justify-content: center; margin-bottom: 36px; }
+    .mp-fascia-btn {
+      background: #fff;
+      border: 1.5px solid #999;
+      border-radius: 4px;
+      padding: 9px 20px;
+      font-family: 'Raleway', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #2d2d2d;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .mp-fascia-btn:hover { border-color: #3a8a8a; color: #1a6060; }
+    .mp-fascia-btn.selected { border-color: #2a8a8a; color: #1a6060; background: #daf0f0; }
+
+    /* CTA */
+    .mp-cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 380px; margin: 0 auto; }
+    .mp-cta-wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: #4a9e9e;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 15px 24px;
+      font-family: 'Raleway', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .mp-cta-wa:hover { background: #3a8e8e; }
+    .mp-cta-wa svg { flex-shrink: 0; }
+    .mp-cta-divider { font-size: 11px; color: #aaa; letter-spacing: 0.06em; }
+    .mp-cta-email { font-size: 12px; color: #777; }
+    .mp-cta-email a { color: #4a9e9e; text-decoration: none; font-weight: 600; }
+    .mp-risposta-note { font-size: 11px; color: #aaa; letter-spacing: 0.04em; margin-top: 4px; }
+
+    /* FOOTER */
+    .mp-footer { background: #3d3d3d; color: #aaa; text-align: center; padding: 18px 32px; font-size: 11px; margin-top: 56px; }
+  </style>
+</head>
+<body>
+
+  <nav class="mp-nav">
+    <div class="mp-nav-logo">
+      <img
+        src="https://www.milano-osteopata.com/wp-content/uploads/2025/10/cropped-Osteopata-milano-segrate-marc-patti-1-300x300.png"
+        alt="Marc Patti Osteopata"
+        onerror="this.style.display='none'; document.querySelector('.mp-nav-logo-fallback').style.display='block';"
+      />
+      <span class="mp-nav-logo-fallback">Marc Patti Osteopata</span>
+    </div>
+    <div class="mp-nav-links">
+      <span>Home</span>
+      <span>Curriculum</span>
+      <span>I miei pazienti</span>
+      <span>Prezzi</span>
+      <span>Sedi e Orari</span>
+    </div>
+  </nav>
+
+  <div class="mp-hero">
+    <h1>Prenota una visita osteopatica</h1>
+    <div class="mp-compare-badge">Proposta di miglioramento</div>
+    <p>Scegli la sede e ti contatto per confermare l'appuntamento</p>
+
+    <div class="mp-sedi">
+      <div class="mp-sede-card selected" id="card-mi" onclick="selectSede('mi')">
+        <div class="mp-sede-pin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2"/>
+          </svg>
+        </div>
+        <div class="mp-sede-nome">Milano</div>
+        <div class="mp-sede-via">Via Rovereto 14</div>
+        <div class="mp-sede-orari">
+          <strong>Lun / Mer</strong> 14:00 – 20:00<br>
+          <strong>Gio</strong> 9:00 – 13:00 / 14:00 – 20:00
+        </div>
+      </div>
+      <div class="mp-sede-card" id="card-sg" onclick="selectSede('sg')">
+        <div class="mp-sede-pin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2"/>
+          </svg>
+        </div>
+        <div class="mp-sede-nome">Segrate</div>
+        <div class="mp-sede-via">
+          Via degli Alpini 2<br>
+          <span style="font-size:10px; color:#aaa;">ONE2ONE Fitness Studio</span>
+        </div>
+        <div class="mp-sede-orari">
+          <strong>Mar</strong> 9:00 – 13:00 / 14:00 – 20:00<br>
+          <strong>Ven</strong> 14:00 – 20:00
+        </div>
+      </div>
+    </div>
+
+    <div class="mp-fascia-label">Preferenza orario</div>
+    <div class="mp-fasce">
+      <button class="mp-fascia-btn" id="f-mat" onclick="selectFascia('mat')">Mattina</button>
+      <button class="mp-fascia-btn selected" id="f-pom" onclick="selectFascia('pom')">Pomeriggio</button>
+      <button class="mp-fascia-btn" id="f-ind" onclick="selectFascia('ind')">Indifferente</button>
+    </div>
+
+    <div class="mp-cta-wrap">
+      <button class="mp-cta-wa" onclick="openWhatsApp()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Richiedi appuntamento
+      </button>
+      <div class="mp-cta-divider">oppure</div>
+      <div class="mp-cta-email">scrivi a <a href="mailto:pattiosteopata@gmail.com">pattiosteopata@gmail.com</a></div>
+      <div class="mp-risposta-note">Di solito rispondo entro 24h</div>
+    </div>
+  </div>
+
+  <div class="mp-footer">
+    © Copyright – Marc Patti &nbsp;|&nbsp; Privacy &amp; Cookie Policy &nbsp;|&nbsp; Consenso Cookie
+  </div>
+
+  <script>
+    let sedeScelta = 'mi';
+    let fasciaScelta = 'pom';
+
+    function selectSede(s) {
+      sedeScelta = s;
+      document.getElementById('card-mi').classList.toggle('selected', s === 'mi');
+      document.getElementById('card-sg').classList.toggle('selected', s === 'sg');
+    }
+
+    function selectFascia(f) {
+      fasciaScelta = f;
+      ['mat', 'pom', 'ind'].forEach(function(id) {
+        document.getElementById('f-' + id).classList.toggle('selected', id === f);
+      });
+    }
+
+    function openWhatsApp() {
+      var sedeLabel = sedeScelta === 'mi' ? 'Milano (Via Rovereto 14)' : 'Segrate (Via degli Alpini 2)';
+      var fasciaLabel = fasciaScelta === 'mat' ? 'mattina' : fasciaScelta === 'pom' ? 'pomeriggio' : 'qualsiasi orario';
+      var msg = encodeURIComponent(
+        'Buongiorno Dott. Patti, vorrei prenotare una visita presso la sede di ' +
+        sedeLabel + ', preferibilmente in ' + fasciaLabel +
+        '. Può contattarmi per fissare un appuntamento? Grazie.'
+      );
+      window.open('https://wa.me/393394527478?text=' + msg, '_blank');
+    }
+  </script>
+
+</body>
+</html>
